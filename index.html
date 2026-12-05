@@ -76,7 +76,26 @@ async function loadPublicServices(){
   notice.textContent='Consulta por WhatsApp la disponibilidad de nuestros servicios.';
  }
 }
+
 loadPublicServices();
+async function loadPublicPlans(){
+ const grid=document.querySelector('.plans-grid');
+ if(!grid)return;
+ try{
+  const result=await tablesDB.listRows({databaseId:'6b1432cd000d1582012d',tableId:'6b148ea7003300778978',queries:[Query.limit(100)]});
+  const active=(result.rows||[]).filter(p=>p.activo===true).sort((a,b)=>(Number(a.orden)||0)-(Number(b.orden)||0));
+  if(!active.length)return;
+  grid.innerHTML=active.map(p=>{
+   const name=escapeHtml(p.nombre), subtitle=escapeHtml(p.subtitulo), price=escapeHtml(p.precio), period=escapeHtml(p.periodo);
+   const slug=String(p.nombre||'').toLowerCase();
+   const theme=slug.includes('bronze')?'bronze':slug.includes('silver')?'silver':slug.includes('gold')?'gold':slug.includes('platinum')?'platinum':'';
+   const benefits=String(p.beneficios||'').split(/\\r?\\n/).map(x=>x.trim()).filter(Boolean).map(x=>'<li>'+escapeHtml(x)+'</li>').join('');
+   const wa='https://wa.me/5352380928?text='+encodeURIComponent('Hola, quiero información del plan '+String(p.nombre||''));
+   return '<article class="plan '+theme+'"><div class="plan-name">'+name+'</div><div class="plan-subtitle">'+subtitle+'</div><div class="plan-price">'+price+'</div><div class="plan-term">'+period+'</div><ul>'+benefits+'</ul><a class="btn" href="'+wa+'" target="_blank" rel="noopener">Consultar plan</a></article>';
+  }).join('');
+ }catch(error){console.warn('No se pudieron cargar los planes dinámicos:',error)}
+}
+loadPublicPlans();
 const form=document.getElementById('requestForm');
 form.addEventListener('submit',async function(e){
  e.preventDefault();
