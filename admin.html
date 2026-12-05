@@ -95,7 +95,26 @@ main{padding:34px 0 60px}.intro{margin-bottom:25px}.eyebrow{color:var(--ice);fon
   <div class="tablewrap"><table style="min-width:620px"><thead><tr><th>Plan</th><th>Precio</th><th>Visible</th><th>Orden</th><th>Acciones</th></tr></thead><tbody id="plansBody"><tr><td colspan="5" class="empty">Inicia sesión para cargar planes.</td></tr></tbody></table></div>
  </section>
 
- <section class="panel" style="margin-top:18px">
+ 
+ <section class="panel" style="margin-top:18px" id="contentManager">
+  <div class="eyebrow">Control del propietario</div><h2>Galería, equipos e información de la web</h2>
+  <p class="muted">Publica fotografías reales, equipos disponibles, opiniones, horarios, zonas de cobertura, garantías y preguntas frecuentes. Solo aparecerá lo que marques como visible.</p>
+  <form id="contentForm">
+   <div class="field"><label for="contentCategory">Tipo de contenido</label><select id="contentCategory" required><option value="Equipo">Equipo disponible</option><option value="Trabajo">Trabajo realizado / fotografía</option><option value="Opinion">Opinión de cliente</option><option value="FAQ">Pregunta frecuente</option><option value="Empresa">Quiénes somos / información</option><option value="Horario">Horario de atención</option><option value="Cobertura">Municipio o zona de cobertura</option><option value="Garantia">Garantía / condiciones</option></select></div>
+   <div class="field"><label for="contentName">Título o nombre</label><input id="contentName" required placeholder="Ej.: Split inverter 1 tonelada"></div>
+   <div class="field"><label for="contentDescription">Descripción o detalle</label><textarea id="contentDescription" rows="4" required placeholder="Escribe la información que verá el visitante"></textarea></div>
+   <div class="field"><label for="contentPrice">Precio, disponibilidad o dato adicional (opcional)</label><input id="contentPrice" placeholder="Ej.: 450 USD · Disponible"></div>
+   <div class="field"><label for="contentImageFile">Subir fotografía desde el móvil</label><input id="contentImageFile" type="file" accept="image/jpeg,image/png,image/webp"><span class="muted">JPG, PNG o WebP. Máximo 10 MB.</span></div>
+   <div class="field"><label for="contentImageUrl">O pegar URL de fotografía</label><input id="contentImageUrl" type="url" placeholder="https://..."></div>
+   <div class="field"><label for="contentOrder">Orden de aparición</label><input id="contentOrder" type="number" value="0"></div>
+   <div class="field"><label><input id="contentActive" type="checkbox" checked style="width:auto"> Publicar en la página</label></div>
+   <button class="btn" id="contentSave" type="submit">Guardar y publicar</button> <button class="btn secondary" id="contentCancel" type="button">Limpiar</button>
+  </form>
+  <p id="contentMessage" class="notice" role="status" aria-live="polite"></p>
+  <div class="tablewrap"><table style="min-width:720px"><thead><tr><th>Contenido</th><th>Tipo</th><th>Visible</th><th>Orden</th><th>Acciones</th></tr></thead><tbody id="contentBody"><tr><td colspan="5" class="empty">Inicia sesión para cargar el contenido.</td></tr></tbody></table></div>
+  <p class="muted" style="font-size:.84rem">Para activar la subida directa de fotos, debe existir en Appwrite un bucket llamado <strong>max-cuba-media</strong>, con lectura pública y escritura para usuarios autenticados. Mientras tanto, se puede pegar una URL https.</p>
+ </section>
+<section class="panel" style="margin-top:18px">
   <div class="eyebrow">Seguridad de la cuenta</div><h2 style="margin:5px 0 8px">Mi cuenta y acceso</h2>
   <p class="muted">Desde aquí el propietario podrá actualizar el correo y la contraseña de esta cuenta. Se pedirá la contraseña actual para confirmar los cambios.</p>
   <div class="accountgrid">
