@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<meta name="theme-color" content="#071b33">
+<title>Administración | MAX CUBA CLIMA</title>
+<style>
+:root{--navy:#071b33;--panel:#102d4b;--ice:#a9e5ff;--cyan:#39bde8;--white:#f7fbff;--muted:#b9c9d8;--line:#ffffff24;--green:#7be0ad;--yellow:#ffd477;--red:#ff9e9e}
+*{box-sizing:border-box}body{margin:0;background:linear-gradient(145deg,#061629,#0b2947);color:var(--white);font:15px/1.5 system-ui,Arial,sans-serif;min-height:100vh}
+.wrap{width:min(1120px,94%);margin:auto}.top{border-bottom:1px solid var(--line);padding:17px 0}.brand{font-weight:900;letter-spacing:.04em}.brand span{color:var(--ice)}.toprow{display:flex;align-items:center;justify-content:space-between;gap:12px}
+main{padding:34px 0 60px}.intro{margin-bottom:25px}.eyebrow{color:var(--ice);font-size:.78rem;text-transform:uppercase;letter-spacing:.15em;font-weight:800}.intro h1{font-size:clamp(2rem,5vw,3rem);line-height:1.1;margin:8px 0}.muted{color:var(--muted)}
+.panel{background:#102d4bdc;border:1px solid var(--line);border-radius:18px;padding:22px;box-shadow:0 15px 40px #0002}
+.login{max-width:440px;margin:6vh auto}.field{display:grid;gap:7px;margin:14px 0}label{color:#d9e8f4;font-size:.92rem}input,select{width:100%;padding:13px;border:1px solid #ffffff35;border-radius:10px;background:#071b33;color:white;font:inherit}
+.btn{border:0;border-radius:10px;background:var(--cyan);color:#062039;font:inherit;font-weight:850;padding:12px 17px;cursor:pointer}.btn:disabled{opacity:.6;cursor:wait}.btn.secondary{background:transparent;color:var(--white);border:1px solid var(--line)}.btn.small{padding:8px 11px;font-size:.88rem}
+.notice{margin-top:14px;color:var(--muted);font-size:.9rem;min-height:1.4em}.error{color:var(--red)}.success{color:var(--green)}
+.hidden{display:none!important}.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:20px 0}.stat{background:#071b33a8;border:1px solid var(--line);border-radius:14px;padding:15px}.stat b{display:block;font-size:1.8rem;color:var(--ice)}.stat span{font-size:.88rem;color:var(--muted)}
+.toolbar{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin:18px 0}.filters{display:flex;gap:8px;flex-wrap:wrap}.filters select{min-width:175px}
+.tablewrap{overflow-x:auto;border:1px solid var(--line);border-radius:13px}table{width:100%;border-collapse:collapse;min-width:760px}th,td{text-align:left;padding:13px 14px;border-bottom:1px solid var(--line);vertical-align:top}th{color:var(--ice);font-size:.82rem;text-transform:uppercase;letter-spacing:.06em;background:#071b33a8}tr:last-child td{border-bottom:0}.person{font-weight:800}.detail{color:var(--muted);font-size:.88rem;max-width:260px;white-space:pre-wrap;overflow-wrap:anywhere}
+.state{display:inline-block;border-radius:30px;padding:4px 9px;font-size:.78rem;font-weight:800;background:#ffffff16}.state.pendiente{color:var(--yellow)}.state.en-proceso{color:var(--ice)}.state.completada{color:var(--green)}
+.rowactions{display:flex;gap:7px;align-items:center}.rowactions select{min-width:135px;padding:8px}.empty{text-align:center;padding:35px;color:var(--muted)}
+@media(max-width:650px){.stats{grid-template-columns:repeat(2,1fr)}main{padding-top:24px}.panel{padding:15px}.toprow{align-items:flex-start}}
+</style>
+</head>
+<body>
+<header class="top"><div class="wrap toprow"><div class="brand"><span>MAX</span> CUBA CLIMA <span>· ADMIN</span></div><a class="btn secondary small" href="https://maxcubaclima.github.io/">Ver página pública ↗</a></div></header>
+<main class="wrap">
+<section id="loginPanel" class="panel login">
+ <div class="eyebrow">Acceso privado</div><h1>Panel de administración</h1>
+ <p class="muted">Inicia sesión con la cuenta administrativa creada en Appwrite para consultar las solicitudes.</p>
+ <form id="loginForm">
+  <div class="field"><label for="email">Correo electrónico</label><input id="email" type="email" autocomplete="username" required></div>
+  <div class="field"><label for="password">Contraseña</label><input id="password" type="password" autocomplete="current-password" required></div>
+  <button class="btn" id="loginButton" type="submit">Entrar al panel</button>
+ </form><p id="loginMessage" class="notice" role="status" aria-live="polite"></p>
+</section>
+<section id="dashboard" class="hidden">
+ <div class="intro"><div class="eyebrow">Centro de control</div><h1>Solicitudes de servicio</h1><p class="muted">Consulta y actualiza el estado de las solicitudes recibidas por MAX CUBA CLIMA.</p></div>
+ <div class="stats">
+  <div class="stat"><b id="totalCount">0</b><span>Total cargadas</span></div>
+  <div class="stat"><b id="pendingCount">0</b><span>Pendientes</span></div>
+  <div class="stat"><b id="progressCount">0</b><span>En proceso</span></div>
+  <div class="stat"><b id="doneCount">0</b><span>Completadas</span></div>
+ </div>
+ <section class="panel">
+  <div class="toolbar"><div><strong>Registro de solicitudes</strong><div class="muted" id="lastUpdated">Aún no actualizado</div></div>
+   <div class="filters"><select id="statusFilter" aria-label="Filtrar por estado"><option value="todas">Todos los estados</option><option value="pendiente">Pendientes</option><option value="en proceso">En proceso</option><option value="completada">Completadas</option></select><button class="btn secondary small" id="refreshButton" type="button">Actualizar</button><button class="btn secondary small" id="logoutButton" type="button">Cerrar sesión</button></div>
+  </div>
+  <p id="dashboardMessage" class="notice" role="status" aria-live="polite"></p>
+  <div class="tablewrap"><table><thead><tr><th>Cliente</th><th>Ubicación</th><th>Equipo</th><th>Solicitud</th><th>Estado</th><th>Actualizar estado</th></tr></thead><tbody id="rowsBody"><tr><td colspan="6" class="empty">Inicia sesión para cargar los datos.</td></tr></tbody></table></div>
+  <p class="muted" style="font-size:.84rem;margin-bottom:0">Se muestran las últimas 100 solicitudes. Para proteger los datos, el acceso depende de la sesión y los permisos configurados en Appwrite.</p>
+ </section>
+</section>
+</main>
+<script src="https://cdn.jsdelivr.net/npm/appwrite@29.5.0"></script>
+<script>
+(function(){
+ const {Client,Account,TablesDB,Query}=Appwrite;
+ const client=new Client().setEndpoint('https://nyc.cloud.appwrite.io/v1').setProject('6b143164003bd71f57f8');
+ const account=new Account(client), db=new TablesDB(client);
+ const DATABASE='6b1432cd000d1582012d', TABLE='6b1433460031f184a3bb';
+ const $=id=>document.getElementById(id);
+ let allRows=[];
+ const safe=(v)=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+ function message(id,text,kind=''){const el=$(id);el.textContent=text;el.className='notice '+kind}
+ function stateClass(s){return String(s||'pendiente').toLowerCase().replace(/\s+/g,'-')}
+ function showDashboard(){ $('loginPanel').classList.add('hidden');$('dashboard').classList.remove('hidden');loadRows(); }
+ async function checkSession(){try{await account.get();showDashboard()}catch(e){$('loginPanel').classList.remove('hidden');$('dashboard').classList.add('hidden')}}
+ $('loginForm').addEventListener('submit',async e=>{e.preventDefault();const btn=$('loginButton');btn.disabled=true;message('loginMessage','Verificando acceso…');try{await account.createEmailPasswordSession({email:$('email').value.trim(),password:$('password').value});$('password').value='';showDashboard()}catch(err){message('loginMessage',err.message||'No se pudo iniciar sesión. Revisa el correo y la contraseña.','error')}finally{btn.disabled=false}});
+ async function loadRows(){const btn=$('refreshButton');btn.disabled=true;message('dashboardMessage','Cargando solicitudes…');try{const result=await db.listRows({databaseId:DATABASE,tableId:TABLE,queries:[Query.orderDesc('$createdAt'),Query.limit(100)]});allRows=result.rows||[];renderRows();$('lastUpdated').textContent='Actualizado: '+new Date().toLocaleString('es');message('dashboardMessage',allRows.length?'Solicitudes cargadas correctamente.':'Todavía no hay solicitudes registradas.',allRows.length?'success':'');}catch(err){console.error(err);message('dashboardMessage',err.message||'No se pudieron cargar las solicitudes. Comprueba los permisos de lectura para usuarios autenticados.','error')}finally{btn.disabled=false}}
+ function renderRows(){const counts={'pendiente':0,'en proceso':0,'completada':0};allRows.forEach(r=>{const s=String(r.estado||'pendiente').toLowerCase();if(counts[s]!==undefined)counts[s]++});$('totalCount').textContent=allRows.length;$('pendingCount').textContent=counts.pendiente;$('progressCount').textContent=counts['en proceso'];$('doneCount').textContent=counts.completada;
+ const filter=$('statusFilter').value;const rows=allRows.filter(r=>filter==='todas'||String(r.estado||'pendiente').toLowerCase()===filter);const body=$('rowsBody');
+ if(!rows.length){body.innerHTML='<tr><td colspan="6" class="empty">No hay solicitudes para este filtro.</td></tr>';return}
+ body.innerHTML=rows.map(r=>{const id=safe(r.$id);const s=String(r.estado||'pendiente').toLowerCase();return '<tr><td><div class="person">'+safe(r.Nombre)+'</div><div class="detail">'+safe(r.Telefono)+'</div></td><td>'+safe(r.Municipio)+'</td><td>'+safe(r.equipo)+'<div class="detail">'+safe(r.capacidad)+' · '+safe(r.cantidad)+' equipo(s)</div><div class="detail">'+safe(r.marca_modelo)+'</div></td><td><div class="detail">'+safe(r.descripcion)+'</div></td><td><span class="state '+stateClass(s)+'">'+safe(s)+'</span></td><td><div class="rowactions"><select data-state-for="'+id+'" aria-label="Nuevo estado"><option value="pendiente" '+(s==='pendiente'?'selected':'')+'>Pendiente</option><option value="en proceso" '+(s==='en proceso'?'selected':'')+'>En proceso</option><option value="completada" '+(s==='completada'?'selected':'')+'>Completada</option></select><button class="btn small" data-save-for="'+id+'">Guardar</button></div></td></tr>'}).join('');
+ body.querySelectorAll('button[data-save-for]').forEach(btn=>btn.addEventListener('click',()=>updateState(btn.dataset.saveFor,body.querySelector('select[data-state-for="'+CSS.escape(btn.dataset.saveFor)+'"]').value,btn)));
+ }
+ async function updateState(id,state,btn){btn.disabled=true;btn.textContent='…';try{await db.updateRow({databaseId:DATABASE,tableId:TABLE,rowId:id,data:{estado:state}});const row=allRows.find(r=>r.$id===id);if(row)row.estado=state;renderRows();message('dashboardMessage','Estado actualizado correctamente.','success')}catch(err){message('dashboardMessage',err.message||'No se pudo actualizar el estado. Comprueba el permiso de actualización.','error');btn.disabled=false;btn.textContent='Guardar'}}
+ $('refreshButton').addEventListener('click',loadRows);$('statusFilter').addEventListener('change',renderRows);
+ $('logoutButton').addEventListener('click',async()=>{try{await account.deleteSession({sessionId:'current'})}catch(e){}allRows=[];$('dashboard').classList.add('hidden');$('loginPanel').classList.remove('hidden');message('loginMessage','Sesión cerrada.');});
+ checkSession();
+})();
+</script>
+</body></html>
