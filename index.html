@@ -151,7 +151,7 @@ form.addEventListener('submit',async function(e){
     capacidad:v('capacidad'),
     marca_modelo:v('marca')||'No indicado',
     cantidad:Number(v('cantidad')),
-    descripcion:v('detalle')||'Sin detalles adicionales',
+    descripcion:'Tipo de solicitud: '+v('tipoSolicitud')+'\n'+(v('detalle')||'Sin detalles adicionales'),
     estado:'pendiente'
    }
   });
