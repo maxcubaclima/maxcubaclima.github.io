@@ -21,6 +21,13 @@ main{padding:34px 0 60px}.intro{margin-bottom:25px}.eyebrow{color:var(--ice);fon
 .state{display:inline-block;border-radius:30px;padding:4px 9px;font-size:.78rem;font-weight:800;background:#ffffff16}.state.pendiente{color:var(--yellow)}.state.en-proceso{color:var(--ice)}.state.completada{color:var(--green)}
 .rowactions{display:flex;gap:7px;align-items:center}.rowactions select{min-width:135px;padding:8px}.empty{text-align:center;padding:35px;color:var(--muted)}
 @media(max-width:650px){.stats{grid-template-columns:repeat(2,1fr)}main{padding-top:24px}.panel{padding:15px}.toprow{align-items:flex-start}}
+
+.accountgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.accountbox{background:#071b33a8;border:1px solid var(--line);border-radius:14px;padding:16px}
+.accountbox h3{margin:0 0 8px;color:var(--ice)}
+.accountbox form{display:grid;gap:10px}
+.accountbox input{margin-top:4px}
+@media(max-width:650px){.accountgrid{grid-template-columns:1fr}}
 </style>
 </head>
 <body>
@@ -51,6 +58,31 @@ main{padding:34px 0 60px}.intro{margin-bottom:25px}.eyebrow{color:var(--ice);fon
   <div class="tablewrap"><table><thead><tr><th>Cliente</th><th>Ubicación</th><th>Equipo</th><th>Solicitud</th><th>Estado</th><th>Actualizar estado</th></tr></thead><tbody id="rowsBody"><tr><td colspan="6" class="empty">Inicia sesión para cargar los datos.</td></tr></tbody></table></div>
   <p class="muted" style="font-size:.84rem;margin-bottom:0">Se muestran las últimas 100 solicitudes. Para proteger los datos, el acceso depende de la sesión y los permisos configurados en Appwrite.</p>
  </section>
+
+ <section class="panel" style="margin-top:18px">
+  <div class="eyebrow">Seguridad de la cuenta</div><h2 style="margin:5px 0 8px">Mi cuenta y acceso</h2>
+  <p class="muted">Desde aquí el propietario podrá actualizar el correo y la contraseña de esta cuenta. Se pedirá la contraseña actual para confirmar los cambios.</p>
+  <div class="accountgrid">
+   <div class="accountbox">
+    <h3>Cambiar correo de acceso</h3>
+    <form id="emailForm">
+     <div class="field"><label for="newEmail">Nuevo correo electrónico</label><input id="newEmail" type="email" autocomplete="email" required></div>
+     <div class="field"><label for="emailCurrentPassword">Contraseña actual</label><input id="emailCurrentPassword" type="password" autocomplete="current-password" required></div>
+     <button class="btn" type="submit" id="emailButton">Actualizar correo</button>
+    </form><p id="emailMessage" class="notice" role="status" aria-live="polite"></p>
+   </div>
+   <div class="accountbox">
+    <h3>Cambiar contraseña</h3>
+    <form id="passwordForm">
+     <div class="field"><label for="oldPassword">Contraseña actual</label><input id="oldPassword" type="password" autocomplete="current-password" required></div>
+     <div class="field"><label for="newPassword">Nueva contraseña (mínimo 8 caracteres)</label><input id="newPassword" type="password" minlength="8" autocomplete="new-password" required></div>
+     <div class="field"><label for="confirmPassword">Repetir nueva contraseña</label><input id="confirmPassword" type="password" minlength="8" autocomplete="new-password" required></div>
+     <button class="btn" type="submit" id="passwordButton">Actualizar contraseña</button>
+    </form><p id="passwordMessage" class="notice" role="status" aria-live="polite"></p>
+   </div>
+  </div>
+  <p class="muted" style="font-size:.84rem">Nunca compartas contraseñas. Al cambiar el correo, Appwrite enviará una confirmación al nuevo correo; habrá que verificarlo para completar el cambio.</p>
+ </section>
 </section>
 </main>
 <script src="https://cdn.jsdelivr.net/npm/appwrite@29.5.0"></script>
@@ -66,7 +98,7 @@ main{padding:34px 0 60px}.intro{margin-bottom:25px}.eyebrow{color:var(--ice);fon
  function message(id,text,kind=''){const el=$(id);el.textContent=text;el.className='notice '+kind}
  function stateClass(s){return String(s||'pendiente').toLowerCase().replace(/\s+/g,'-')}
  function showDashboard(){ $('loginPanel').classList.add('hidden');$('dashboard').classList.remove('hidden');loadRows(); }
- async function checkSession(){try{await account.get();showDashboard()}catch(e){$('loginPanel').classList.remove('hidden');$('dashboard').classList.add('hidden')}}
+ async function checkSession(){try{const user=await account.get();$('newEmail').value=user.email||'';showDashboard()}catch(e){$('loginPanel').classList.remove('hidden');$('dashboard').classList.add('hidden')}}
  $('loginForm').addEventListener('submit',async e=>{e.preventDefault();const btn=$('loginButton');btn.disabled=true;message('loginMessage','Verificando acceso…');try{await account.createEmailPasswordSession({email:$('email').value.trim(),password:$('password').value});$('password').value='';showDashboard()}catch(err){message('loginMessage',err.message||'No se pudo iniciar sesión. Revisa el correo y la contraseña.','error')}finally{btn.disabled=false}});
  async function loadRows(){const btn=$('refreshButton');btn.disabled=true;message('dashboardMessage','Cargando solicitudes…');try{const result=await db.listRows({databaseId:DATABASE,tableId:TABLE,queries:[Query.orderDesc('$createdAt'),Query.limit(100)]});allRows=result.rows||[];renderRows();$('lastUpdated').textContent='Actualizado: '+new Date().toLocaleString('es');message('dashboardMessage',allRows.length?'Solicitudes cargadas correctamente.':'Todavía no hay solicitudes registradas.',allRows.length?'success':'');}catch(err){console.error(err);message('dashboardMessage',err.message||'No se pudieron cargar las solicitudes. Comprueba los permisos de lectura para usuarios autenticados.','error')}finally{btn.disabled=false}}
  function renderRows(){const counts={'pendiente':0,'en proceso':0,'completada':0};allRows.forEach(r=>{const s=String(r.estado||'pendiente').toLowerCase();if(counts[s]!==undefined)counts[s]++});$('totalCount').textContent=allRows.length;$('pendingCount').textContent=counts.pendiente;$('progressCount').textContent=counts['en proceso'];$('doneCount').textContent=counts.completada;
@@ -76,6 +108,9 @@ main{padding:34px 0 60px}.intro{margin-bottom:25px}.eyebrow{color:var(--ice);fon
  body.querySelectorAll('button[data-save-for]').forEach(btn=>btn.addEventListener('click',()=>updateState(btn.dataset.saveFor,body.querySelector('select[data-state-for="'+CSS.escape(btn.dataset.saveFor)+'"]').value,btn)));
  }
  async function updateState(id,state,btn){btn.disabled=true;btn.textContent='…';try{await db.updateRow({databaseId:DATABASE,tableId:TABLE,rowId:id,data:{estado:state}});const row=allRows.find(r=>r.$id===id);if(row)row.estado=state;renderRows();message('dashboardMessage','Estado actualizado correctamente.','success')}catch(err){message('dashboardMessage',err.message||'No se pudo actualizar el estado. Comprueba el permiso de actualización.','error');btn.disabled=false;btn.textContent='Guardar'}}
+
+ $('emailForm').addEventListener('submit',async e=>{e.preventDefault();const btn=$('emailButton');btn.disabled=true;message('emailMessage','Actualizando correo…');try{const email=$('newEmail').value.trim();const password=$('emailCurrentPassword').value;await account.updateEmail({email,password});$('emailCurrentPassword').value='';try{await account.createEmailVerification({url:'https://maxcubaclima.github.io/admin.html'});message('emailMessage','Correo actualizado. Revisa la bandeja del nuevo correo y confirma la dirección.','success')}catch(verifyErr){message('emailMessage','Correo actualizado, pero no se pudo enviar la confirmación automáticamente. Solicita la verificación desde Appwrite.','error')}}catch(err){message('emailMessage',err.message||'No se pudo actualizar el correo. Comprueba la contraseña actual.','error')}finally{btn.disabled=false}});
+ $('passwordForm').addEventListener('submit',async e=>{e.preventDefault();const btn=$('passwordButton');const oldPassword=$('oldPassword').value;const password=$('newPassword').value;const confirm=$('confirmPassword').value;if(password!==confirm){message('passwordMessage','Las contraseñas nuevas no coinciden.','error');return}if(password.length<8){message('passwordMessage','La nueva contraseña debe tener al menos 8 caracteres.','error');return}btn.disabled=true;message('passwordMessage','Actualizando contraseña…');try{await account.updatePassword({password,oldPassword});$('oldPassword').value='';$('newPassword').value='';$('confirmPassword').value='';message('passwordMessage','Contraseña actualizada correctamente.','success')}catch(err){message('passwordMessage',err.message||'No se pudo cambiar la contraseña. Comprueba la contraseña actual.','error')}finally{btn.disabled=false}});
  $('refreshButton').addEventListener('click',loadRows);$('statusFilter').addEventListener('change',renderRows);
  $('logoutButton').addEventListener('click',async()=>{try{await account.deleteSession({sessionId:'current'})}catch(e){}allRows=[];$('dashboard').classList.add('hidden');$('loginPanel').classList.remove('hidden');message('loginMessage','Sesión cerrada.');});
  checkSession();
