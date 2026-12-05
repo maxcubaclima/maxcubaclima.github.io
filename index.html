@@ -15,8 +15,9 @@
 <div class="field full"><label for="detalle">¿Qué servicio necesitas?</label><textarea id="detalle" placeholder="Describe brevemente el trabajo o problema..."></textarea></div><div class="field full"><button class="btn" type="submit">Preparar solicitud por WhatsApp</button><span class="hint">WhatsApp se abrirá con el mensaje preparado. La solicitud también se guardará en el sistema.</span><p id="formStatus" class="hint full" role="status" aria-live="polite"></p></div></form></div></section>
 <section class="section" id="contacto"><div class="wrap"><div class="eyebrow">Estamos en contacto</div><h2>MAX CUBA CLIMA</h2><p class="sub">Zona de atención: La Habana, Cuba.</p><a class="btn" href="https://wa.me/5352380928" target="_blank" rel="noopener">WhatsApp: +53 52380928</a></div></section></main>
 <footer><div class="wrap">© <span id="year"></span> MAX CUBA CLIMA · La Habana, Cuba</div></footer><a class="float" href="https://wa.me/5352380928" target="_blank" rel="noopener">WhatsApp</a>
-<script type="module">
-import { Client, ID, TablesDB } from 'https://cdn.jsdelivr.net/npm/appwrite@17.0.0/+esm';
+<script src="https://cdn.jsdelivr.net/npm/appwrite@29.5.0"></script>
+<script>
+const { Client, ID, TablesDB } = Appwrite;
 document.getElementById('year').textContent=new Date().getFullYear();
 const client=new Client().setEndpoint('https://nyc.cloud.appwrite.io/v1').setProject('6b143164003bd71f57f8');
 const tablesDB=new TablesDB(client);
