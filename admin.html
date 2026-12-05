@@ -12,7 +12,7 @@
 .wrap{width:min(1120px,94%);margin:auto}.top{border-bottom:1px solid var(--line);padding:17px 0}.brand{font-weight:900;letter-spacing:.04em}.brand span{color:var(--ice)}.toprow{display:flex;align-items:center;justify-content:space-between;gap:12px}
 main{padding:34px 0 60px}.intro{margin-bottom:25px}.eyebrow{color:var(--ice);font-size:.78rem;text-transform:uppercase;letter-spacing:.15em;font-weight:800}.intro h1{font-size:clamp(2rem,5vw,3rem);line-height:1.1;margin:8px 0}.muted{color:var(--muted)}
 .panel{background:#102d4bdc;border:1px solid var(--line);border-radius:18px;padding:22px;box-shadow:0 15px 40px #0002}
-.login{max-width:440px;margin:6vh auto}.field{display:grid;gap:7px;margin:14px 0}label{color:#d9e8f4;font-size:.92rem}input,select{width:100%;padding:13px;border:1px solid #ffffff35;border-radius:10px;background:#071b33;color:white;font:inherit}
+.login{max-width:440px;margin:6vh auto}.field{display:grid;gap:7px;margin:14px 0}label{color:#d9e8f4;font-size:.92rem}input,select,textarea{width:100%;padding:13px;border:1px solid #ffffff35;border-radius:10px;background:#071b33;color:white;font:inherit}
 .btn{border:0;border-radius:10px;background:var(--cyan);color:#062039;font:inherit;font-weight:850;padding:12px 17px;cursor:pointer}.btn:disabled{opacity:.6;cursor:wait}.btn.secondary{background:transparent;color:var(--white);border:1px solid var(--line)}.btn.small{padding:8px 11px;font-size:.88rem}.btn.danger{background:#7f2935;color:#fff;border:1px solid #ff9e9e}
 .notice{margin-top:14px;color:var(--muted);font-size:.9rem;min-height:1.4em}.error{color:var(--red)}.success{color:var(--green)}
 .hidden{display:none!important}.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:20px 0}.stat{background:#071b33a8;border:1px solid var(--line);border-radius:14px;padding:15px}.stat b{display:block;font-size:1.8rem;color:var(--ice)}.stat span{font-size:.88rem;color:var(--muted)}
@@ -78,6 +78,24 @@ main{padding:34px 0 60px}.intro{margin-bottom:25px}.eyebrow{color:var(--ice);fon
  </section>
 
  <section class="panel" style="margin-top:18px">
+  <div class="eyebrow">Contenido de la página</div><h2>Administrar planes</h2>
+  <p class="muted">Crea, edita, ordena y activa o desactiva los planes de mantenimiento publicados en la web.</p>
+  <form id="planForm">
+   <div class="field"><label for="planName">Nombre</label><input id="planName" required></div>
+   <div class="field"><label for="planSubtitle">Subtítulo</label><input id="planSubtitle" required></div>
+   <div class="field"><label for="planPrice">Precio</label><input id="planPrice" required placeholder="5 USD"></div>
+   <div class="field"><label for="planPeriod">Periodo</label><input id="planPeriod" required placeholder="por mes"></div>
+   <div class="field"><label for="planBenefits">Beneficios (uno por línea)</label><textarea id="planBenefits" rows="6" required></textarea></div>
+   <div class="field"><label for="planOrder">Orden</label><input id="planOrder" type="number" value="0"></div>
+   <div class="field"><label><input id="planActive" type="checkbox" checked style="width:auto"> Visible en la web</label></div>
+   <button class="btn" id="planSave" type="submit">Guardar plan</button>
+   <button class="btn secondary" id="planCancel" type="button">Limpiar</button>
+  </form>
+  <p id="planMessage" class="notice" role="status"></p>
+  <div class="tablewrap"><table style="min-width:620px"><thead><tr><th>Plan</th><th>Precio</th><th>Visible</th><th>Orden</th><th>Acciones</th></tr></thead><tbody id="plansBody"><tr><td colspan="5" class="empty">Inicia sesión para cargar planes.</td></tr></tbody></table></div>
+ </section>
+
+ <section class="panel" style="margin-top:18px">
   <div class="eyebrow">Seguridad de la cuenta</div><h2 style="margin:5px 0 8px">Mi cuenta y acceso</h2>
   <p class="muted">Desde aquí el propietario podrá actualizar el correo y la contraseña de esta cuenta. Se pedirá la contraseña actual para confirmar los cambios.</p>
   <div class="accountgrid">
@@ -109,13 +127,13 @@ main{padding:34px 0 60px}.intro{margin-bottom:25px}.eyebrow{color:var(--ice);fon
  const {Client,Account,TablesDB,Query,ID}=Appwrite;
  const client=new Client().setEndpoint('https://nyc.cloud.appwrite.io/v1').setProject('6b143164003bd71f57f8');
  const account=new Account(client), db=new TablesDB(client);
- const DATABASE='6b1432cd000d1582012d', TABLE='6b1433460031f184a3bb', SERVICES='6b147a7600329bf26b1b';
+ const DATABASE='6b1432cd000d1582012d', TABLE='6b1433460031f184a3bb', SERVICES='6b147a7600329bf26b1b', PLANS='6b148ea7003300778978';
  const $=id=>document.getElementById(id);
- let allRows=[], serviceRows=[], editingServiceId=null;
+ let allRows=[], serviceRows=[], editingServiceId=null, planRows=[], editingPlanId=null;
  const safe=(v)=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
  function message(id,text,kind=''){const el=$(id);el.textContent=text;el.className='notice '+kind}
  function stateClass(s){return String(s||'pendiente').toLowerCase().replace(/\s+/g,'-')}
- function showDashboard(){ $('loginPanel').classList.add('hidden');$('dashboard').classList.remove('hidden');loadRows();loadServices(); }
+ function showDashboard(){ $('loginPanel').classList.add('hidden');$('dashboard').classList.remove('hidden');loadRows();loadServices();loadPlans(); }
  async function checkSession(){try{const user=await account.get();$('newEmail').value=user.email||'';showDashboard()}catch(e){$('loginPanel').classList.remove('hidden');$('dashboard').classList.add('hidden')}}
  $('loginForm').addEventListener('submit',async e=>{e.preventDefault();const btn=$('loginButton');btn.disabled=true;message('loginMessage','Verificando acceso…');try{await account.createEmailPasswordSession({email:$('email').value.trim(),password:$('password').value});$('password').value='';showDashboard()}catch(err){message('loginMessage',err.message||'No se pudo iniciar sesión. Revisa el correo y la contraseña.','error')}finally{btn.disabled=false}});
  async function loadRows(){const btn=$('refreshButton');btn.disabled=true;message('dashboardMessage','Cargando solicitudes…');try{const result=await db.listRows({databaseId:DATABASE,tableId:TABLE,queries:[Query.orderDesc('$createdAt'),Query.limit(100)]});allRows=result.rows||[];renderRows();$('lastUpdated').textContent='Actualizado: '+new Date().toLocaleString('es');message('dashboardMessage',allRows.length?'Solicitudes cargadas correctamente.':'Todavía no hay solicitudes registradas.',allRows.length?'success':'');}catch(err){console.error(err);message('dashboardMessage',err.message||'No se pudieron cargar las solicitudes. Comprueba los permisos de lectura para usuarios autenticados.','error')}finally{btn.disabled=false}}
@@ -135,6 +153,13 @@ main{padding:34px 0 60px}.intro{margin-bottom:25px}.eyebrow{color:var(--ice);fon
  function clearServiceForm(){editingServiceId=null;$('serviceForm').reset();$('serviceActive').checked=true;$('serviceOrder').value='0';$('serviceSave').textContent='Guardar servicio'}
  $('serviceCancel').addEventListener('click',clearServiceForm);
  $('serviceForm').addEventListener('submit',async e=>{e.preventDefault();const btn=$('serviceSave');btn.disabled=true;const data={nombre:$('serviceName').value.trim(),categoria:$('serviceCategory').value.trim(),descripcion:$('serviceDescription').value.trim(),precio:$('servicePrice').value.trim(),imagen_url:$('serviceImage').value.trim()||null,activo:$('serviceActive').checked,orden:Number($('serviceOrder').value)||0};try{if(editingServiceId){await db.updateRow({databaseId:DATABASE,tableId:SERVICES,rowId:editingServiceId,data})}else{await db.createRow({databaseId:DATABASE,tableId:SERVICES,rowId:ID.unique(),data})}clearServiceForm();await loadServices();message('serviceMessage','Servicio guardado correctamente.','success')}catch(err){message('serviceMessage',err.message||'No se pudo guardar. Revisa permisos y columnas.','error')}finally{btn.disabled=false}});
+
+
+ async function loadPlans(){try{const result=await db.listRows({databaseId:DATABASE,tableId:PLANS,queries:[Query.limit(100)]});planRows=result.rows||[];planRows.sort((a,b)=>(Number(a.orden)||0)-(Number(b.orden)||0));renderPlans();message('planMessage',planRows.length?'Planes cargados.':'Aún no hay planes. Puedes crear el primero.','success')}catch(err){message('planMessage',err.message||'No se pudieron cargar los planes. Comprueba los permisos de la tabla Planes.','error')}}
+ function renderPlans(){const body=$('plansBody');if(!planRows.length){body.innerHTML='<tr><td colspan="5" class="empty">Aún no hay planes.</td></tr>';return}body.innerHTML=planRows.map(p=>'<tr><td><strong>'+safe(p.nombre)+'</strong><div class="detail">'+safe(p.subtitulo)+'</div></td><td>'+safe(p.precio)+' '+safe(p.periodo)+'</td><td>'+(p.activo?'Sí':'No')+'</td><td>'+safe(p.orden??0)+'</td><td><button class="btn small" type="button" data-plan-edit="'+safe(p.$id)+'">Editar</button> <button class="btn secondary small" type="button" data-plan-remove="'+safe(p.$id)+'">Eliminar</button></td></tr>').join('');body.querySelectorAll('[data-plan-edit]').forEach(b=>b.addEventListener('click',()=>{const p=planRows.find(x=>x.$id===b.dataset.planEdit);if(!p)return;editingPlanId=p.$id;$('planName').value=p.nombre||'';$('planSubtitle').value=p.subtitulo||'';$('planPrice').value=p.precio||'';$('planPeriod').value=p.periodo||'';$('planBenefits').value=p.beneficios||'';$('planOrder').value=p.orden??0;$('planActive').checked=!!p.activo;$('planSave').textContent='Guardar cambios';$('planForm').scrollIntoView({behavior:'smooth',block:'start'})}));body.querySelectorAll('[data-plan-remove]').forEach(b=>b.addEventListener('click',async()=>{const p=planRows.find(x=>x.$id===b.dataset.planRemove);if(!p||!window.confirm('¿Eliminar el plan '+p.nombre+'?'))return;try{await db.deleteRow({databaseId:DATABASE,tableId:PLANS,rowId:p.$id});await loadPlans()}catch(err){message('planMessage',err.message||'No se pudo eliminar el plan.','error')}}))}
+ function clearPlanForm() {editingPlanId=null;$('planForm').reset();$('planActive').checked=true;$('planOrder').value='0';$('planSave').textContent='Guardar plan'}
+ $('planCancel').addEventListener('click',clearPlanForm);
+ $('planForm').addEventListener('submit',async e=>{e.preventDefault();const btn=$('planSave');btn.disabled=true;const data={nombre:$('planName').value.trim(),subtitulo:$('planSubtitle').value.trim(),precio:$('planPrice').value.trim(),periodo:$('planPeriod').value.trim(),beneficios:$('planBenefits').value.trim(),activo:$('planActive').checked,orden:Number($('planOrder').value)||0};try{if(editingPlanId){await db.updateRow({databaseId:DATABASE,tableId:PLANS,rowId:editingPlanId,data})}else{await db.createRow({databaseId:DATABASE,tableId:PLANS,rowId:ID.unique(),data})}clearPlanForm();await loadPlans();message('planMessage','Plan guardado correctamente.','success')}catch(err){message('planMessage',err.message||'No se pudo guardar el plan. Revisa las columnas y permisos.','error')}finally{btn.disabled=false}});
 
  $('emailForm').addEventListener('submit',async e=>{e.preventDefault();const btn=$('emailButton');btn.disabled=true;message('emailMessage','Actualizando correo…');try{const email=$('newEmail').value.trim();const password=$('emailCurrentPassword').value;await account.updateEmail({email,password});$('emailCurrentPassword').value='';try{await account.createEmailVerification({url:'https://maxcubaclima.github.io/admin.html'});message('emailMessage','Correo actualizado. Revisa la bandeja del nuevo correo y confirma la dirección.','success')}catch(verifyErr){message('emailMessage','Correo actualizado, pero no se pudo enviar la confirmación automáticamente. Solicita la verificación desde Appwrite.','error')}}catch(err){message('emailMessage',err.message||'No se pudo actualizar el correo. Comprueba la contraseña actual.','error')}finally{btn.disabled=false}});
  $('passwordForm').addEventListener('submit',async e=>{e.preventDefault();const btn=$('passwordButton');const oldPassword=$('oldPassword').value;const password=$('newPassword').value;const confirm=$('confirmPassword').value;if(password!==confirm){message('passwordMessage','Las contraseñas nuevas no coinciden.','error');return}if(password.length<8){message('passwordMessage','La nueva contraseña debe tener al menos 8 caracteres.','error');return}btn.disabled=true;message('passwordMessage','Actualizando contraseña…');try{await account.updatePassword({password,oldPassword});$('oldPassword').value='';$('newPassword').value='';$('confirmPassword').value='';message('passwordMessage','Contraseña actualizada correctamente.','success')}catch(err){message('passwordMessage',err.message||'No se pudo cambiar la contraseña. Comprueba la contraseña actual.','error')}finally{btn.disabled=false}});
