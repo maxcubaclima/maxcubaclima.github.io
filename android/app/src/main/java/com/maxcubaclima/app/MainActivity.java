@@ -183,6 +183,10 @@ public class MainActivity extends Activity {
 
     private void injectNativeShare() {
         String script = "(function(){"
+                + "window.MaxClimaApp={"
+                + "requestNotifications:function(){MaxClimaNative.requestNotifications();},"
+                + "notifyLocal:function(t,m){MaxClimaNative.notifyLocal(String(t||'MAX CUBA CLIMA'),String(m||''));}"
+                + "};"
                 + "navigator.share=function(d){d=d||{};return new Promise(function(resolve,reject){"
                 + "try{MaxClimaNative.share(String(d.title||''),String(d.text||''),String(d.url||location.href));resolve();}"
                 + "catch(e){reject(e);}});};"
