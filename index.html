@@ -183,7 +183,7 @@ async function loadPublicServices(){
    const description=escapeHtml(s.descripcion);
    const price=String(s.precio||'').trim();
    const image=validImageUrl(s.imagen_url);
-   return '<article class="card">'+(image?'<img class="service-image" src="'+escapeHtml(image)+'" alt="'+name+'" loading="lazy">':'<div class="sym">'+serviceIcon(s)+'</div>')+'<div class="service-category">'+category+'</div><h3>'+name+'</h3><p>'+description+'</p>'+(price?'<div class="service-price">'+escapeHtml(price)+'</div>':'')+'</article>';
+   return '<article class="card">'+(image?'<img class="service-image" src="'+escapeHtml(image)+'" alt="'+name+'" loading="lazy" decoding="async">':'<div class="sym">'+serviceIcon(s)+'</div>')+'<div class="service-category">'+category+'</div><h3>'+name+'</h3><p>'+description+'</p>'+(price?'<div class="service-price">'+escapeHtml(price)+'</div>':'')+'</article>';
   }).join('');
   notice.textContent='Servicios publicados por MAX CUBA CLIMA. Para consultar disponibilidad o precios, contáctanos.';
  }catch(error){
@@ -199,11 +199,11 @@ async function loadOwnerContent(){
   const rows=(result.rows||[]).filter(r=>r.activo===true);
   const by=category=>rows.filter(r=>r.categoria===category).sort((a,b)=>(Number(a.orden)||0)-(Number(b.orden)||0));
   const img=r=>validImageUrl(r.imagen_url);
-  const article=r=>'<article class="soft-card">'+(img(r)?'<img class="service-image" src="'+escapeHtml(img(r))+'" alt="'+escapeHtml(r.nombre)+'" loading="lazy">':'')+'<h3>'+escapeHtml(r.nombre)+'</h3><p>'+escapeHtml(r.descripcion)+'</p>'+(r.precio?'<div class="service-price">'+escapeHtml(r.precio)+'</div>':'')+'</article>';
+  const article=r=>'<article class="soft-card">'+(img(r)?'<img class="service-image" src="'+escapeHtml(img(r))+'" alt="'+escapeHtml(r.nombre)+'" loading="lazy" decoding="async">':'')+'<h3>'+escapeHtml(r.nombre)+'</h3><p>'+escapeHtml(r.descripcion)+'</p>'+(r.precio?'<div class="service-price">'+escapeHtml(r.precio)+'</div>':'')+'</article>';
   const equipment=document.getElementById('equipmentGrid');
-  if(equipment){const items=by('Equipo');equipment.innerHTML=items.length?items.map(r=>'<article class="soft-card product-card">'+(img(r)?'<img class="service-image" src="'+escapeHtml(img(r))+'" alt="'+escapeHtml(r.nombre)+'" loading="lazy">':'<div class="product-symbol">❄</div>')+'<h3>'+escapeHtml(r.nombre)+'</h3><p>'+escapeHtml(r.descripcion)+'</p>'+(r.precio?'<div class="service-price">'+escapeHtml(r.precio)+'</div>':'')+'<a class="btn" href="https://wa.me/5352380928?text='+encodeURIComponent('Hola, quiero información sobre '+r.nombre)+'" target="_blank" rel="noopener">Consultar equipo</a></article>').join(''):'<p class="hint">No hay equipos publicados actualmente.</p>'}
+  if(equipment){const items=by('Equipo');equipment.innerHTML=items.length?items.map(r=>'<article class="soft-card product-card">'+(img(r)?'<img class="service-image" src="'+escapeHtml(img(r))+'" alt="'+escapeHtml(r.nombre)+'" loading="lazy" decoding="async">':'<div class="product-symbol">❄</div>')+'<h3>'+escapeHtml(r.nombre)+'</h3><p>'+escapeHtml(r.descripcion)+'</p>'+(r.precio?'<div class="service-price">'+escapeHtml(r.precio)+'</div>':'')+'<a class="btn" href="https://wa.me/5352380928?text='+encodeURIComponent('Hola, quiero información sobre '+r.nombre)+'" target="_blank" rel="noopener">Consultar equipo</a></article>').join(''):'<p class="hint">No hay equipos publicados actualmente.</p>'}
   const gallery=document.getElementById('workGallery');
-  if(gallery){const items=by('Trabajo');gallery.innerHTML=items.length?items.map(r=>'<article class="soft-card gallery-entry">'+(img(r)?'<img src="'+escapeHtml(img(r))+'" alt="'+escapeHtml(r.nombre)+'" loading="lazy">':'')+'<h3>'+escapeHtml(r.nombre)+'</h3><p>'+escapeHtml(r.descripcion)+'</p></article>').join(''):'<p class="hint">Todavía no hay fotografías de trabajos publicadas.</p>'}
+  if(gallery){const items=by('Trabajo');gallery.innerHTML=items.length?items.map(r=>'<article class="soft-card gallery-entry">'+(img(r)?'<img src="'+escapeHtml(img(r))+'" alt="'+escapeHtml(r.nombre)+'" loading="lazy" decoding="async">':'')+'<h3>'+escapeHtml(r.nombre)+'</h3><p>'+escapeHtml(r.descripcion)+'</p></article>').join(''):'<p class="hint">Todavía no hay fotografías de trabajos publicadas.</p>'}
   const reviews=document.getElementById('customerReviews');
   if(reviews){const items=by('Opinion');reviews.innerHTML=items.length?items.map(r=>'<article class="soft-card review-card"><div class="review-stars">'+(r.precio?escapeHtml(r.precio):'Opinión de cliente')+'</div><h3>'+escapeHtml(r.nombre)+'</h3><p>'+escapeHtml(r.descripcion)+'</p></article>').join(''):'<p class="hint">Todavía no hay opiniones publicadas.</p>'}
   const company=document.getElementById('companyInfo');
