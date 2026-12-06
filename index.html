@@ -40,8 +40,8 @@
 .faq-item p{color:var(--m);margin-bottom:0}
 .contact-strip{display:flex;gap:12px;flex-wrap:wrap;margin-top:22px}
 .sticky-mobile{display:none}
-main>section{display:none;min-height:calc(100vh - 72px)}main>section.active{display:block}body{min-height:100vh}footer{margin-top:0}html{scroll-behavior:auto}
-@media(max-width:750px){.nav{gap:8px}.links{order:3;width:100%;flex-wrap:nowrap;overflow-x:auto;padding:2px 0 7px}.links a{padding:7px 10px;background:#0d2c4c88}.nav>.btn{display:none}.hero{min-height:calc(100vh - 105px);display:flex;align-items:center}.section{min-height:calc(100vh - 105px)}main>section.active{padding-top:28px;padding-bottom:34px}}
+main>section{display:block;min-height:0;scroll-margin-top:88px}body{min-height:100vh}footer{margin-top:0}html{scroll-behavior:smooth}
+@media(max-width:750px){.nav{gap:8px}.links{order:3;width:100%;flex-wrap:nowrap;overflow-x:auto;padding:2px 0 7px}.links a{padding:7px 10px;background:#0d2c4c88}.nav>.btn{display:none}.hero{display:flex;align-items:center}}
 @media(max-width:750px){.admin-access{padding:8px 10px;font-size:.78rem;gap:6px}.admin-access span:first-child{font-size:1.1rem}.home-menu{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;margin-top:27px}.home-tile{padding:12px;grid-template-columns:34px 1fr;gap:4px 8px}.home-icon{width:34px;height:34px;font-size:1.2rem}.home-tile strong{font-size:.9rem}.home-tile small{font-size:.72rem}.home-tile b{font-size:.7rem}.gallery-grid,.product-grid,.review-grid,.faq-grid{grid-template-columns:1fr}.gallery-tile{min-height:160px}.sticky-mobile{display:flex;position:fixed;bottom:0;left:0;right:0;z-index:9;padding:9px 12px;background:#061426ed;border-top:1px solid #ffffff22;gap:10px}.sticky-mobile a{flex:1;text-align:center;padding:11px 8px;border-radius:12px;font-weight:850;background:#42c8f5;color:#062039}.sticky-mobile a:last-child{background:#20c86b;color:#042817}.float{bottom:75px}.section-head{align-items:start}}
 
 .anti-spam-field{position:absolute!important;left:-10000px!important;top:auto!important;width:1px!important;height:1px!important;overflow:hidden!important}.privacy-consent{display:flex;align-items:flex-start;gap:10px;margin:4px 0 12px}.privacy-consent input{width:auto;min-width:18px;margin-top:5px}.privacy-consent a{color:var(--i);text-decoration:underline}\n</style></head><body>
@@ -96,23 +96,12 @@ document.getElementById('year').textContent=new Date().getFullYear();
 function showSection(id, updateHash=true){
  const target=document.getElementById(id);
  if(!target || target.parentElement!==document.querySelector('main'))return false;
- document.querySelectorAll('main>section').forEach(section=>section.classList.toggle('active',section===target));
  document.querySelectorAll('.links a').forEach(link=>{
   const selected=link.getAttribute('href')==='#'+id;
   if(selected)link.setAttribute('aria-current','page');else link.removeAttribute('aria-current');
  });
  if(updateHash && location.hash!=='#'+id)history.replaceState(null,'','#'+id);
- if(id==='solicitud'){
-  const form=document.getElementById('requestForm');
-  if(form)form.scrollIntoView({behavior:'smooth',block:'start'});
-  else window.scrollTo({top:0,behavior:'smooth'});
- }else if(id==='trabajos'){
-  const gallery=document.getElementById('workGallery');
-  if(gallery)gallery.scrollIntoView({behavior:'smooth',block:'start'});
-  else window.scrollTo({top:0,behavior:'smooth'});
- }else{
-  window.scrollTo({top:0,behavior:'smooth'});
- }
+ target.scrollIntoView({behavior:'smooth',block:'start'});
  return true;
 }
 // Efecto táctil y sonido pop muy suave para botones, tarjetas y opciones interactivas.
