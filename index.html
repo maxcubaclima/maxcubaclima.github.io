@@ -156,7 +156,9 @@ async function loadOwnerContent(){
   if(details){const items=by('Horario').concat(by('Garantia'));details.innerHTML=items.length?items.map(article).join(''):''}
  }catch(error){console.warn('No se pudo cargar el contenido del administrador:',error)}
 }
-\nloadPublicServices();\nloadOwnerContent();
+
+loadPublicServices();
+loadOwnerContent();
 async function loadPublicPlans(){
  const grid=document.querySelector('.plans-grid');
  if(!grid)return;
