@@ -287,7 +287,7 @@ public class MainActivity extends Activity {
     }
 
     @Override
-    protected void onRequestPermissionsResult(int requestCode, String[] permissions, int[] results) {
+    public void onRequestPermissionsResult(int requestCode, String[] permissions, int[] results) {
         super.onRequestPermissionsResult(requestCode, permissions, results);
         if (requestCode == WEB_PERMISSION_REQUEST && pendingWebPermission != null) {
             boolean granted = true;
