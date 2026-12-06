@@ -183,7 +183,6 @@ public class MainActivity extends Activity {
 
     private void injectNativeShare() {
         String script = "(function(){"
-                + "if(navigator.share)return;"
                 + "navigator.share=function(d){d=d||{};return new Promise(function(resolve,reject){"
                 + "try{MaxClimaNative.share(String(d.title||''),String(d.text||''),String(d.url||location.href));resolve();}"
                 + "catch(e){reject(e);}});};"
@@ -205,7 +204,7 @@ public class MainActivity extends Activity {
     private void startDownload(String url, String userAgent, String contentDisposition, String mimeType) {
         try {
             Uri uri = Uri.parse(url);
-            if (!isTrusted(uri)) {
+            if (!"https".equalsIgnoreCase(uri.getScheme())) {
                 startActivity(new Intent(Intent.ACTION_VIEW, uri));
                 return;
             }
