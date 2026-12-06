@@ -19,7 +19,14 @@
 .gallery-tile:nth-child(2){background:radial-gradient(circle at 78% 18%,#9acbff55,transparent 35%),linear-gradient(145deg,#23445e,#09192b 78%)}
 .gallery-tile:nth-child(3){background:radial-gradient(circle at 78% 18%,#a4f0ff55,transparent 35%),linear-gradient(145deg,#14506a,#081a2d 78%)}
 .gallery-icon{font-size:2.5rem;color:var(--i);margin-bottom:auto}
-.gallery-tile p,.review-card p{color:#c6d9e8;margin:6px 0 0}.gallery-entry{overflow:hidden}.gallery-entry img{width:100%;height:210px;object-fit:cover;border-radius:12px;margin-bottom:12px}.gallery-entry p{color:var(--m)}
+.gallery-tile p,.review-card p{color:#c6d9e8;margin:6px 0 0}/* Galería de trabajos: fotografías amplias, limpias y adaptables */
+#workGallery{grid-template-columns:repeat(2,minmax(0,1fr));gap:22px;align-items:start}
+#workGallery .gallery-entry{padding:14px;border:1px solid #8edfff45;background:linear-gradient(155deg,#123756,#081a2d);border-radius:20px;box-shadow:0 16px 38px #0004;overflow:hidden;transition:transform .22s ease,border-color .22s ease,box-shadow .22s ease}
+#workGallery .gallery-entry:hover{transform:translateY(-4px);border-color:#9be6ff;box-shadow:0 22px 46px #0006}
+#workGallery .gallery-entry img{display:block;width:100%;height:clamp(230px,30vw,360px);aspect-ratio:16/10;object-fit:contain;object-position:center;background:radial-gradient(ellipse at center,#163b59,#061426);border:1px solid #ffffff18;border-radius:14px;margin:0 0 15px}
+#workGallery .gallery-entry h3{font-size:1.12rem;margin:0 4px 5px;color:#f5faff}
+#workGallery .gallery-entry p{color:#c2d5e5;margin:0 4px 5px;line-height:1.55}
+@media(max-width:750px){#workGallery{grid-template-columns:1fr;gap:17px}#workGallery .gallery-entry{padding:11px}#workGallery .gallery-entry img{height:clamp(230px,68vw,340px)}}
 .soft-card{background:linear-gradient(145deg,#102e4c,#091b30);border:1px solid #8edfff30;border-radius:18px;padding:22px}
 .review-card{min-height:170px}
 .review-stars{color:#f4cc75;letter-spacing:.15em}
