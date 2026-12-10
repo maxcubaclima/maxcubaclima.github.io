@@ -76,7 +76,7 @@ main>section{display:block;min-height:0;scroll-margin-top:88px}body{min-height:1
 <section class="section" id="equipos"><div class="wrap"><div class="section-head"><div><div class="eyebrow">Catálogo actualizado</div><h2>Equipos disponibles</h2><p class="sub">Consulta los equipos que el propietario haya publicado y marcado como disponibles.</p></div><a class="btn" href="https://wa.me/5352380928?text=Hola%2C%20quiero%20consultar%20los%20equipos%20disponibles" target="_blank" rel="noopener">Consultar equipos</a></div><div class="product-grid" id="equipmentGrid"><p class="hint">Los equipos aparecerán aquí cuando el administrador los publique.</p></div></div></section>
 <section class="section band" id="trabajos"><div class="wrap"><div class="eyebrow">Nuestro trabajo</div><h2>Trabajos realizados</h2><p class="sub">Fotografías reales añadidas por el propietario de MAX CUBA CLIMA.</p><div class="gallery-grid" id="workGallery"><p class="hint">Todavía no hay fotografías publicadas.</p></div></div></section>
 <section class="section" id="nosotros"><div class="wrap"><div class="eyebrow">Sobre la empresa</div><h2>MAX CUBA CLIMA</h2><div class="grid" id="companyInfo"><p class="hint">La información de la empresa será añadida por el administrador.</p></div></div></section>
-<section class="section band" id="opiniones"><div class="wrap"><div class="eyebrow">Experiencias de clientes</div><h2>Opiniones de clientes</h2><div class="review-grid" id="customerReviews"><p class="hint">Las opiniones reales aparecerán cuando el administrador las publique.</p></div></div></section>
+<section class="section band" id="opiniones"><div class="wrap"><div class="eyebrow">Experiencias de clientes</div><h2>Opiniones de clientes</h2><div class="review-grid" id="customerReviews"><p class="hint">Cargando opiniones aprobadas…</p></div><div class="review-form-card"><h3>Comparte tu experiencia</h3><p class="hint">Tu opinión será revisada antes de publicarse.</p><form id="reviewForm" class="formgrid"><div class="field"><label for="reviewName">Tu nombre</label><input id="reviewName" name="nombre" minlength="2" maxlength="40" required autocomplete="name"></div><div class="field"><label for="reviewRating">Puntuación</label><select id="reviewRating" name="puntuacion" required><option value="5">★★★★★ — Excelente</option><option value="4">★★★★☆ — Muy bueno</option><option value="3">★★★☆☆ — Bueno</option><option value="2">★★☆☆☆ — Regular</option><option value="1">★☆☆☆☆ — Malo</option></select></div><div class="field full"><label for="reviewComment">Tu opinión</label><textarea id="reviewComment" name="comentario" minlength="5" maxlength="1000" required></textarea></div><div class="field full" aria-hidden="true" style="position:absolute;left:-10000px;width:1px;height:1px;overflow:hidden"><label for="reviewWebsite">No rellenar</label><input id="reviewWebsite" name="website" tabindex="-1" autocomplete="off"></div><div class="field full"><label><input id="reviewPrivacy" type="checkbox" required style="width:auto"> Acepto el <a href="privacidad.html" target="_blank" rel="noopener">aviso de privacidad</a>.</label></div><div class="field full"><button class="btn" id="reviewSubmit" type="submit">Enviar opinión</button><p id="reviewStatus" class="notice" role="status" aria-live="polite"></p></div></form></div></div></section>
 <section class="section" id="cobertura"><div class="wrap"><div class="eyebrow">Dónde atendemos</div><h2>Zonas de cobertura</h2><p class="sub">Municipios y zonas de servicio publicados por el administrador.</p><div class="pill-list" id="coverageList"><p class="hint">Las zonas de cobertura se añadirán desde el panel.</p></div></div></section>
 <section class="section band" id="preguntas"><div class="wrap"><div class="eyebrow">Resolvemos tus dudas</div><h2>Preguntas frecuentes</h2><div class="faq-grid" id="faqList"><p class="hint">Las preguntas frecuentes se añadirán desde el panel de administración.</p></div><div class="grid" id="businessDetails"></div></div></section>
 <section class="section band" id="empresas"><div class="wrap"><div class="eyebrow">Soluciones comerciales</div><h2>Servicios para empresas</h2><p class="sub">Atención y soluciones para negocios y oficinas.</p><div class="grid"><article class="card"><div class="sym">▦</div><h3>Mantenimiento preventivo</h3><p>Servicios de mantenimiento preventivo para equipos de climatización.</p></article><article class="card"><div class="sym">❄</div><h3>Instalación profesional</h3><p>Instalación profesional de equipos de climatización.</p></article><article class="card"><div class="sym">⚙</div><h3>Reparación de equipos</h3><p>Reparación de equipos de climatización para negocios y oficinas.</p></article></div></div></section>
@@ -213,8 +213,6 @@ async function loadOwnerContent(){
   if(equipment){const items=by('Equipo');equipment.innerHTML=items.length?items.map(r=>'<article class="soft-card product-card">'+(img(r)?'<img class="service-image" src="'+escapeHtml(img(r))+'" alt="'+escapeHtml(r.nombre)+'" loading="lazy" decoding="async">':'<div class="product-symbol">❄</div>')+'<h3>'+escapeHtml(r.nombre)+'</h3><p>'+escapeHtml(r.descripcion)+'</p>'+(r.precio?'<div class="service-price">'+escapeHtml(r.precio)+'</div>':'')+'<a class="btn" href="https://wa.me/5352380928?text='+encodeURIComponent('Hola, quiero información sobre '+r.nombre)+'" target="_blank" rel="noopener">Consultar equipo</a></article>').join(''):'<p class="hint">No hay equipos publicados actualmente.</p>'}
   const gallery=document.getElementById('workGallery');
   if(gallery){const items=by('Trabajo');gallery.innerHTML=items.length?items.map(r=>'<article class="soft-card gallery-entry">'+(img(r)?'<img src="'+escapeHtml(img(r))+'" alt="'+escapeHtml(r.nombre)+'" loading="lazy" decoding="async">':'')+'<h3>'+escapeHtml(r.nombre)+'</h3><p>'+escapeHtml(r.descripcion)+'</p></article>').join(''):'<p class="hint">Todavía no hay fotografías de trabajos publicadas.</p>'}
-  const reviews=document.getElementById('customerReviews');
-  if(reviews){const items=by('Opinion');reviews.innerHTML=items.length?items.map(r=>'<article class="soft-card review-card"><div class="review-stars">'+(r.precio?escapeHtml(r.precio):'Opinión de cliente')+'</div><h3>'+escapeHtml(r.nombre)+'</h3><p>'+escapeHtml(r.descripcion)+'</p></article>').join(''):'<p class="hint">Todavía no hay opiniones publicadas.</p>'}
   const company=document.getElementById('companyInfo');
   if(company){const items=by('Empresa');company.innerHTML=items.length?items.map(article).join(''):'<p class="hint">El propietario añadirá aquí la presentación y la información de MAX CUBA CLIMA.</p>'}
   const coverage=document.getElementById('coverageList');
@@ -228,6 +226,40 @@ async function loadOwnerContent(){
 
 loadPublicServices();
 loadOwnerContent();
+const REVIEW_FUNCTION_URL='https://starter-function-ydvv.nyc.appwrite.run/';
+async function loadApprovedReviews(){
+ const container=document.getElementById('customerReviews');
+ if(!container)return;
+ try{
+  const result=await tablesDB.listRows({databaseId:'6b1432cd000d1582012d',tableId:'6b1a08a30027ba1ad3ce',queries:[Query.equal('estado',['aprobada']),Query.orderDesc('fecha'),Query.limit(50)]});
+  const rows=result.rows||[];
+  container.innerHTML=rows.length?rows.map(r=>'<article class="soft-card review-card"><div class="review-stars" aria-label="'+Number(r.puntuacion||0)+' de 5 estrellas">'+('★'.repeat(Math.max(0,Math.min(5,Number(r.puntuacion)||0))))+('☆'.repeat(5-Math.max(0,Math.min(5,Number(r.puntuacion)||0))))+'</div><h3>'+escapeHtml(r.nombre)+'</h3><p>'+escapeHtml(r.comentario)+'</p></article>').join(''):'<p class="hint">Todavía no hay opiniones aprobadas. ¡Puedes ser la primera persona en compartir tu experiencia!</p>';
+ }catch(error){console.warn('No se pudieron cargar las opiniones aprobadas:',error);container.innerHTML='<p class="hint">No se pudieron cargar las opiniones en este momento.</p>'}
+}
+loadApprovedReviews();
+const reviewForm=document.getElementById('reviewForm');
+if(reviewForm){
+ const reviewOpenedAt=Date.now();
+ let reviewSending=false;
+ reviewForm.addEventListener('submit',async event=>{
+  event.preventDefault();
+  if(reviewSending)return;
+  const status=document.getElementById('reviewStatus');
+  const button=document.getElementById('reviewSubmit');
+  if(document.getElementById('reviewWebsite').value.trim())return;
+  if(Date.now()-reviewOpenedAt<1800){status.textContent='Espera un momento y vuelve a intentarlo.';return}
+  if(!reviewForm.reportValidity())return;
+  reviewSending=true;button.disabled=true;button.textContent='Enviando…';status.textContent='Enviando tu opinión de forma segura…';
+  try{
+   const response=await fetch(REVIEW_FUNCTION_URL,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({nombre:document.getElementById('reviewName').value.trim(),comentario:document.getElementById('reviewComment').value.trim(),puntuacion:Number(document.getElementById('reviewRating').value)})});
+   const result=await response.json().catch(()=>({}));
+   if(!response.ok||!result.ok)throw new Error(result.message||'No se pudo enviar la opinión. Inténtalo más tarde.');
+   reviewForm.reset();status.textContent=result.message||'Gracias. Tu opinión quedó pendiente de revisión.';status.style.color='#a9e5ff';
+  }catch(error){status.textContent=error.message||'No se pudo enviar la opinión. Inténtalo más tarde.';status.style.color='#ffd0a8'}
+  finally{reviewSending=false;button.disabled=false;button.textContent='Enviar opinión'}
+ });
+}
+
 async function loadPublicPlans(){
  const grid=document.querySelector('.plans-grid');
  if(!grid)return;
