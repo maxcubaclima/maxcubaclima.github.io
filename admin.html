@@ -60,6 +60,13 @@ main{padding:34px 0 60px}.intro{margin-bottom:25px}.eyebrow{color:var(--ice);fon
  </section>
 
  <section class="panel" style="margin-top:18px">
+  <div class="eyebrow">Moderación</div><h2>Opiniones de clientes</h2>
+  <p class="muted">Revisa cada opinión antes de publicarla. Las opiniones rechazadas no se mostrarán en la página.</p>
+  <div class="toolbar"><strong id="reviewAdminCount">Pendientes: 0</strong><button class="btn secondary small" id="refreshReviews" type="button">Actualizar opiniones</button></div>
+  <p id="reviewAdminMessage" class="notice" role="status" aria-live="polite"></p>
+  <div class="tablewrap"><table style="min-width:720px"><thead><tr><th>Cliente</th><th>Puntuación</th><th>Opinión</th><th>Fecha</th><th>Estado</th><th>Acciones</th></tr></thead><tbody id="reviewsAdminBody"><tr><td colspan="6" class="empty">Inicia sesión para cargar las opiniones.</td></tr></tbody></table></div>
+ </section>
+ <section class="panel" style="margin-top:18px">
   <div class="eyebrow">Contenido de la página</div><h2>Administrar servicios</h2>
   <p class="muted">Añade, modifica, activa o elimina los servicios que se muestran en la página.</p>
   <form id="serviceForm">
@@ -143,17 +150,17 @@ main{padding:34px 0 60px}.intro{margin-bottom:25px}.eyebrow{color:var(--ice);fon
 <script src="https://cdn.jsdelivr.net/npm/appwrite@29.5.0"></script>
 <script>
 (function(){
- const {Client,Account,TablesDB,Query,ID,Storage}=Appwrite;
+ const {Client,Account,TablesDB,Query,ID,Storage,Permission,Role}=Appwrite;
  const client=new Client().setEndpoint('https://nyc.cloud.appwrite.io/v1').setProject('6b143164003bd71f57f8');
  const account=new Account(client), db=new TablesDB(client), storage=new Storage(client);
- const DATABASE='6b1432cd000d1582012d', TABLE='6b1433460031f184a3bb', SERVICES='6b147a7600329bf26b1b', PLANS='6b148ea7003300778978';
+ const DATABASE='6b1432cd000d1582012d', TABLE='6b1433460031f184a3bb', SERVICES='6b147a7600329bf26b1b', PLANS='6b148ea7003300778978', REVIEWS='6b1a08a30027ba1ad3ce', ADMIN_USER_ID='6b1472a000137aac0ad5';
  const $=id=>document.getElementById(id);
  let allRows=[], serviceRows=[], editingServiceId=null, planRows=[], editingPlanId=null, contentRows=[], editingContentId=null;
  const MEDIA_BUCKET="max-cuba-media";
  const safe=(v)=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
  function message(id,text,kind=''){const el=$(id);el.textContent=text;el.className='notice '+kind}
  function stateClass(s){return String(s||'pendiente').toLowerCase().replace(/\s+/g,'-')}
- function showDashboard(){ $('loginPanel').classList.add('hidden');$('dashboard').classList.remove('hidden');loadRows();loadServices();loadPlans();loadContent(); }
+ function showDashboard(){ $('loginPanel').classList.add('hidden');$('dashboard').classList.remove('hidden');loadRows();loadServices();loadPlans();loadContent();loadReviews(); }
  async function checkSession(){try{const user=await account.get();$('newEmail').value=user.email||'';showDashboard()}catch(e){$('loginPanel').classList.remove('hidden');$('dashboard').classList.add('hidden')}}
  $('loginForm').addEventListener('submit',async e=>{e.preventDefault();const btn=$('loginButton');btn.disabled=true;message('loginMessage','Verificando acceso…');try{await account.createEmailPasswordSession({email:$('email').value.trim(),password:$('password').value});$('password').value='';showDashboard()}catch(err){message('loginMessage',err.message||'No se pudo iniciar sesión. Revisa el correo y la contraseña.','error')}finally{btn.disabled=false}});
  async function loadRows(){const btn=$('refreshButton');btn.disabled=true;message('dashboardMessage','Cargando solicitudes…');try{const result=await db.listRows({databaseId:DATABASE,tableId:TABLE,queries:[Query.orderDesc('$createdAt'),Query.limit(100)]});allRows=result.rows||[];renderRows();$('lastUpdated').textContent='Actualizado: '+new Date().toLocaleString('es');message('dashboardMessage',allRows.length?'Solicitudes cargadas correctamente.':'Todavía no hay solicitudes registradas.',allRows.length?'success':'');}catch(err){console.error(err);message('dashboardMessage',err.message||'No se pudieron cargar las solicitudes. Comprueba los permisos de lectura para usuarios autenticados.','error')}finally{btn.disabled=false}}
@@ -181,6 +188,42 @@ main{padding:34px 0 60px}.intro{margin-bottom:25px}.eyebrow{color:var(--ice);fon
  $('planCancel').addEventListener('click',clearPlanForm);
  $('planForm').addEventListener('submit',async e=>{e.preventDefault();const btn=$('planSave');btn.disabled=true;const data={nombre:$('planName').value.trim(),subtitulo:$('planSubtitle').value.trim(),precio:$('planPrice').value.trim(),periodo:$('planPeriod').value.trim(),beneficios:$('planBenefits').value.trim(),activo:$('planActive').checked,orden:Number($('planOrder').value)||0};try{if(editingPlanId){await db.updateRow({databaseId:DATABASE,tableId:PLANS,rowId:editingPlanId,data})}else{await db.createRow({databaseId:DATABASE,tableId:PLANS,rowId:ID.unique(),data})}clearPlanForm();await loadPlans();message('planMessage','Plan guardado correctamente.','success')}catch(err){message('planMessage',err.message||'No se pudo guardar el plan. Revisa las columnas y permisos.','error')}finally{btn.disabled=false}});
 
+
+ async function loadReviews(){
+  message('reviewAdminMessage','Cargando opiniones…');
+  try{
+   const result=await db.listRows({databaseId:DATABASE,tableId:REVIEWS,queries:[Query.orderDesc('$createdAt'),Query.limit(100)]});
+   reviewRows=result.rows||[];renderReviews();
+   const pending=reviewRows.filter(r=>String(r.estado||'pendiente')==='pendiente').length;
+   $('reviewAdminCount').textContent='Pendientes: '+pending;
+   message('reviewAdminMessage',reviewRows.length?'Opiniones cargadas.':'Todavía no hay opiniones recibidas.',reviewRows.length?'success':'');
+  }catch(err){console.error(err);message('reviewAdminMessage',err.message||'No se pudieron cargar las opiniones. Comprueba los permisos de lectura de la tabla.', 'error')}
+ }
+ let reviewRows=[];
+ function renderReviews(){
+  const body=$('reviewsAdminBody');
+  if(!reviewRows.length){body.innerHTML='<tr><td colspan="6" class="empty">No hay opiniones registradas.</td></tr>';return}
+  body.innerHTML=reviewRows.map(r=>{
+   const id=safe(r.$id),status=String(r.estado||'pendiente'),stars='★'.repeat(Math.max(0,Math.min(5,Number(r.puntuacion)||0)));
+   const date=r.fecha||r.$createdAt;
+   const dateText=date?new Date(date).toLocaleString('es'):'—';
+   const actions=status==='pendiente'?'<button class="btn small" type="button" data-review-approve="'+id+'">Aprobar</button> <button class="btn danger small" type="button" data-review-reject="'+id+'">Rechazar</button>':'<button class="btn secondary small" type="button" data-review-delete="'+id+'">Eliminar</button>';
+   return '<tr><td><strong>'+safe(r.nombre)+'</strong></td><td>'+stars+' ('+Number(r.puntuacion||0)+'/5)</td><td><div class="detail">'+safe(r.comentario)+'</div></td><td>'+safe(dateText)+'</td><td><span class="state '+stateClass(status)+'">'+safe(status)+'</span></td><td><div class="rowactions">'+actions+'</div></td></tr>';
+  }).join('');
+  body.querySelectorAll('[data-review-approve]').forEach(button=>button.addEventListener('click',()=>moderateReview(button.dataset.reviewApprove,'aprobada')));
+  body.querySelectorAll('[data-review-reject]').forEach(button=>button.addEventListener('click',()=>moderateReview(button.dataset.reviewReject,'rechazada')));
+  body.querySelectorAll('[data-review-delete]').forEach(button=>button.addEventListener('click',async()=>{const row=reviewRows.find(r=>r.$id===button.dataset.reviewDelete);if(!row||!confirm('¿Eliminar definitivamente esta opinión?'))return;try{await db.deleteRow({databaseId:DATABASE,tableId:REVIEWS,rowId:row.$id});await loadReviews()}catch(err){message('reviewAdminMessage',err.message||'No se pudo eliminar la opinión.','error')}}));
+ }
+ async function moderateReview(rowId,status){
+  try{
+   const permissions=[Permission.read(Role.user(ADMIN_USER_ID)),Permission.update(Role.user(ADMIN_USER_ID)),Permission.delete(Role.user(ADMIN_USER_ID))];
+   if(status==='aprobada')permissions.push(Permission.read(Role.any()));
+   await db.updateRow({databaseId:DATABASE,tableId:REVIEWS,rowId,data:{estado:status},permissions});
+   await loadReviews();
+   message('reviewAdminMessage',status==='aprobada'?'Opinión aprobada y publicada en la página.':'Opinión rechazada y mantenida privada.','success');
+  }catch(err){console.error(err);message('reviewAdminMessage',err.message||'No se pudo actualizar la opinión. Comprueba los permisos de escritura.', 'error')}
+ }
+ $('refreshReviews').addEventListener('click',loadReviews);
 
  async function loadContent(){try{const result=await db.listRows({databaseId:DATABASE,tableId:SERVICES,queries:[Query.limit(100)]});contentRows=(result.rows||[]).filter(r=>['Equipo','Trabajo','Opinion','FAQ','Empresa','Horario','Cobertura','Garantia'].includes(String(r.categoria||''))).sort((x,y)=>(Number(x.orden)||0)-(Number(y.orden)||0));renderContent();message('contentMessage',contentRows.length?'Contenido cargado.':'Aún no hay contenido adicional publicado.','success')}catch(err){message('contentMessage',err.message||'No se pudo cargar el contenido.','error')}}
  function renderContent(){const body=$('contentBody');if(!contentRows.length){body.innerHTML='<tr><td colspan="5" class="empty">Aún no hay contenido adicional.</td></tr>';return}body.innerHTML=contentRows.map(r=>'<tr><td><strong>'+safe(r.nombre)+'</strong><div class="detail">'+safe(r.descripcion)+'</div>'+(r.imagen_url?'<div class="detail">Fotografía añadida</div>':'')+'</td><td>'+safe(r.categoria)+'</td><td>'+(r.activo?'Sí':'No')+'</td><td>'+safe(r.orden??0)+'</td><td><button class="btn small" type="button" data-content-edit="'+safe(r.$id)+'">Editar</button> <button class="btn secondary small" type="button" data-content-delete="'+safe(r.$id)+'">Eliminar</button></td></tr>').join('');body.querySelectorAll('[data-content-edit]').forEach(b=>b.addEventListener('click',()=>{const r=contentRows.find(x=>x.$id===b.dataset.contentEdit);if(!r)return;editingContentId=r.$id;$('contentCategory').value=r.categoria;$('contentName').value=r.nombre||'';$('contentDescription').value=r.descripcion||'';$('contentPrice').value=r.precio||'';$('contentImageUrl').value=r.imagen_url||'';$('contentImageFile').value='';$('contentOrder').value=r.orden??0;$('contentActive').checked=!!r.activo;$('contentSave').textContent='Guardar cambios';$('contentForm').scrollIntoView({behavior:'smooth',block:'start'})}));body.querySelectorAll('[data-content-delete]').forEach(b=>b.addEventListener('click',async()=>{const r=contentRows.find(x=>x.$id===b.dataset.contentDelete);if(!r||!window.confirm('¿Eliminar '+r.nombre+'?'))return;try{await db.deleteRow({databaseId:DATABASE,tableId:SERVICES,rowId:r.$id});await loadContent()}catch(err){message('contentMessage',err.message||'No se pudo eliminar.','error')}}))}
